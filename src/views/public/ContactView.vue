@@ -1,0 +1,77 @@
+<template>
+  <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="text-center">
+      <h1 class="text-3xl font-bold text-heading sm:text-4xl">{{ t('contact.title') }}</h1>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-muted">{{ t('contact.subtitle') }}</p>
+    </div>
+
+    <div class="mt-12 grid gap-8 lg:grid-cols-3">
+      <div class="space-y-4 lg:col-span-1">
+        <h2 class="text-lg font-semibold text-heading">{{ t('contact.infoTitle') }}</h2>
+        <div v-for="i in info" :key="i.label" class="surface-card flex items-center gap-3 rounded-xl border p-4">
+          <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15">
+            <IconBase :name="i.icon" :size="18" />
+          </span>
+          <div>
+            <p class="text-xs text-muted">{{ i.label }}</p>
+            <p class="text-sm font-medium text-heading">{{ i.value }}</p>
+          </div>
+        </div>
+      </div>
+
+      <form class="surface-card space-y-4 rounded-2xl border p-6 lg:col-span-2 md:p-8" @submit.prevent="handleSubmit">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-heading">{{ t('contact.name') }}</label>
+            <input required :class="inputClass" />
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-heading">{{ t('contact.email') }}</label>
+            <input type="email" required :class="inputClass" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-heading">{{ t('contact.subject') }}</label>
+          <input required :class="inputClass" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-heading">{{ t('contact.message') }}</label>
+          <textarea
+            required
+            :rows="5"
+            class="focus-ring w-full rounded-lg border border-themed bg-card-bg px-3.5 py-2.5 text-sm text-body surface-card"
+          />
+        </div>
+        <button
+          type="submit"
+          class="flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600"
+        >
+          <IconBase name="mail" :size="16" /> {{ t('contact.send') }}
+        </button>
+      </form>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useUiStore } from '@/stores/ui'
+import IconBase from '@/components/ui/IconBase.vue'
+
+const { t } = useI18n()
+const ui = useUiStore()
+
+const inputClass = 'focus-ring h-11 w-full rounded-lg border border-themed bg-card-bg px-3.5 text-sm text-body surface-card'
+
+const info = computed(() => [
+  { icon: 'mail', label: t('contact.emailLabel'), value: 'contato@vagas.com' },
+  { icon: 'phone', label: t('contact.phoneLabel'), value: '+55 11 4002-8922' },
+  { icon: 'map-pin', label: t('contact.addressLabel'), value: 'Av. Paulista, 1000 — São Paulo, SP' },
+])
+
+function handleSubmit(e: Event) {
+  ui.notifySuccess(t('contact.success'))
+  ;(e.target as HTMLFormElement).reset()
+}
+</script>
